@@ -15,6 +15,7 @@ services:
       POSTGRES_PORT: 5432
       NODE_SERVICE_URL: http://node:3000
       NODE_INTERNAL_TOKEN: ${NODE_INTERNAL_TOKEN:-mercadolocal-local-token-change-this}
+      USE_GENERATIVE_AI: ${USE_GENERATIVE_AI:-0}
     ports: ["8000:8000"]
     volumes: [".:/app"]
     depends_on:

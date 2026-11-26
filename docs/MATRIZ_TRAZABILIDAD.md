@@ -14,7 +14,8 @@
 | RF-11–RF-13 Pedidos | Sin módulo de pedidos | Requiere una iteración futura | Pendiente |
 | RF-14 Notificación Socket.IO | No implementada en Entrega 3 | El Node actual se dedica al asistente de IA | Pendiente |
 | RF-16 Django Admin | `core/admin.py` | Usuarios, comercios y productos | Implementado |
-| RF-18 Asistente generativo | `core/views.py`, `core/ai_client.py`, `services/recommender-node/server.js` | UI `/asistente/` → Django → Node → OpenAI Responses API | Código implementado; necesita `OPENAI_API_KEY` para responder en vivo |
+| RF-18 Asistente de compra | `core/views.py`, `core/local_assistant.py` | UI `/asistente/` analiza consulta, intereses, catálogo y presupuesto localmente | Implementado sin clave ni saldo de API |
+| RF-18b Modo generativo opcional | `core/ai_client.py`, `services/recommender-node/server.js` | UI `/asistente/` → Django → Node → OpenAI Responses API | Opcional; requiere `USE_GENERATIVE_AI=1`, clave válida y saldo disponible |
 | RF-19 OpenAPI/Swagger | `/openapi.json`, `/docs` en Node | Swagger UI público; endpoints documentados | Implementado |
 | RF-20 Seguridad de integración | `NODE_INTERNAL_TOKEN` en ambos servicios | Node valida token; la clave del proveedor solo existe en Node | Implementado |
 | RNF-03 Hash de contraseñas | Django Auth | Hash gestionado por Django | Implementado |
@@ -36,10 +37,8 @@
 ## Secuencia cubierta
 
 1. El cliente autenticado envía una pregunta desde `/asistente/`.
-2. Django obtiene hasta 40 productos disponibles y prepara el contexto.
-3. Django llama a Node con el token interno.
-4. Node valida el tamaño, los campos y el token de la solicitud.
-5. Node envía pregunta y catálogo a OpenAI Responses API sin almacenar la respuesta (`store: false`).
-6. Node devuelve el texto a Django y Django lo presenta al cliente.
+2. Por defecto Django compara términos de búsqueda e intereses con los productos activos, filtra por el presupuesto si se indicó y presenta hasta tres resultados sin salir del servicio local.
+3. Si se activa explícitamente `USE_GENERATIVE_AI=1`, Django obtiene hasta 40 productos disponibles y llama a Node con un token interno; Node valida la solicitud y consulta OpenAI.
+4. Si el proveedor generativo no está disponible, Django vuelve automáticamente al recomendador local.
 
-La generación real requiere configurar una clave API válida en el contenedor Node o en el servicio Render `mercadolocal-ai-node`. Sin la clave, `/health` responde `generative_ai_configured: false` y el asistente muestra un mensaje de configuración pendiente.
+El modo local no requiere claves y no envía la búsqueda a proveedores externos. El modo generativo es opcional: requiere `USE_GENERATIVE_AI=1`, una clave API válida en Node y saldo o créditos de API. `/health` únicamente indica si Node recibió una clave; no valida su saldo ni vigencia.

@@ -6,17 +6,17 @@
 **Autor conocido:** Andrés Santiago Hincapie Camelo  
 **Otros integrantes:** [Agregar nombres]  
 **Fecha:** 26 de noviembre de 2026  
-**Estado:** Núcleo funcional y microservicio implementados; generación en vivo requiere clave del proveedor y despliegue requiere completar la cuenta de hosting
+**Estado:** Asistente local disponible sin saldo; microservicio y modo generativo opcional implementados; despliegue público aún requiere completar el hosting
 
 ### Actualización de Entrega 3
 
-La versión funcional conserva el núcleo Django de Entrega 2 y añade un microservicio HTTP en Node.js. Django ofrece una página de asistente para clientes y envía la pregunta, los intereses del usuario y hasta 40 productos disponibles al endpoint protegido del microservicio. Node valida un token interno y solicita una respuesta en español al proveedor generativo OpenAI Responses API. La clave `OPENAI_API_KEY` se mantiene únicamente en el entorno del servicio Node; el navegador nunca la recibe.
+La versión funcional conserva el núcleo Django de Entrega 2 y añade un microservicio HTTP en Node.js. El asistente de compra usa por defecto un recomendador local explicable que compara la búsqueda con productos, intereses y presupuesto; funciona sin clave ni saldo externo. Como opción, `USE_GENERATIVE_AI=1` conecta Django con el endpoint protegido de Node, que valida un token interno y solicita respuesta en español a OpenAI Responses API. La clave `OPENAI_API_KEY` se mantiene únicamente en el entorno del servicio Node; el navegador nunca la recibe.
 
 El contrato OpenAPI 3.1 se entrega en `GET /openapi.json` y Swagger UI en `GET /docs`. El endpoint de salud informa si la clave de IA está configurada. La especificación y la página Swagger son públicas cuando Node se despliega como servicio web, mientras que el endpoint de generación requiere el secreto compartido entre Django y Node.
 
-Docker Compose levanta Django, Node.js y PostgreSQL. `render.yaml` define Django, Node y PostgreSQL en Render y conecta los servicios por la red privada. La preparación de despliegue no significa que los servicios ya estén publicados. Para obtener respuestas reales también hay que configurar una clave de API válida en el microservicio; sin ella, el endpoint informa que la IA generativa no está configurada.
+Docker Compose levanta Django, Node.js y PostgreSQL. `render.yaml` define Django, Node y PostgreSQL en Render y conecta los servicios por la red privada. La preparación de despliegue no significa que los servicios ya estén publicados. El asistente local no necesita configuración externa. Las respuestas generativas requieren habilitar el modo opcional y configurar una clave de API válida con saldo o créditos en el microservicio.
 
-El recomendador por contenido de `core/recommendations.py` continúa siendo una función aparte de la IA generativa. Pedidos, pagos, domicilios y notificaciones en tiempo real no hacen parte de esta versión.
+El recomendador por contenido de `core/recommendations.py` ordena sugerencias de la portada; `core/local_assistant.py` atiende consultas del asistente sin proveedor externo. El motor local es de recomendación por contenido, no un modelo generativo. Pedidos, pagos, domicilios y notificaciones en tiempo real no hacen parte de esta versión.
 
 ## 1. Propósito y resumen
 
@@ -105,9 +105,9 @@ Entrega 2 implementa registro, autenticación, roles, catálogo, búsqueda, reco
 | RF-15 | El sistema verificará disponibilidad y precio vigente antes de aceptar un pedido. | Alta |
 | RF-16 | El administrador podrá activar, suspender y revisar cuentas de comercios. | Media |
 | RF-17 | El sistema registrará impresiones y selecciones de recomendaciones con identificadores internos para mejorar el ordenamiento. | Media |
-| RF-18 | El asistente generará respuestas de compra usando la pregunta del cliente y productos disponibles enviados por Django. | Alta |
+| RF-18 | El asistente recomendará productos usando la búsqueda del cliente y el catálogo disponible, incluso sin proveedor externo. | Alta |
 | RF-19 | El microservicio publicará el contrato OpenAPI y la interfaz Swagger UI. | Alta |
-| RF-20 | La integración Django-Node protegerá la ruta generativa con un token interno y mantendrá la clave del proveedor en Node. | Alta |
+| RF-20 | Si se activa el modo generativo opcional, la integración Django-Node protegerá la ruta con un token interno y mantendrá la clave del proveedor en Node. | Alta |
 
 ## 8. Reglas de negocio
 
@@ -167,8 +167,9 @@ Si el cliente es nuevo o no hay eventos suficientes, se usa popularidad/recencia
 | Django 6.0.3 | Aplicación web, sesiones, autenticación, validación, permisos y administración. |
 | WhiteNoise 6.12.0 | Servir archivos estáticos recolectados en el contenedor de despliegue. |
 | Python | Recomendador local por contenido y cliente HTTP de Django hacia Node. |
-| Node.js 22 | Microservicio HTTP, validación del token interno, health check y puente a IA generativa. |
-| OpenAI Responses API | Generación en español basada en pregunta, preferencias y catálogo disponible; requiere `OPENAI_API_KEY`. |
+| Django / Python | Recomendador local por contenido para consultar coincidencias de catálogo, intereses y presupuesto. |
+| Node.js 22 | Microservicio HTTP, validación del token interno, health check y puente opcional a IA generativa. |
+| OpenAI Responses API (opcional) | Generación en español basada en pregunta, preferencias y catálogo disponible; requiere `USE_GENERATIVE_AI=1`, `OPENAI_API_KEY` y saldo API. |
 | OpenAPI 3.1 y Swagger UI | Contrato público en `/openapi.json` e interfaz de documentación en `/docs`. |
 | PostgreSQL 16 | Base de datos del entorno Docker y destino de despliegue configurado. |
 | SQLite | Base de datos ligera para ejecución local sin Docker. |
@@ -178,7 +179,7 @@ Si el cliente es nuevo o no hay eventos suficientes, se usa popularidad/recencia
 
 ## 13. Arquitectura
 
-La interfaz usa plantillas de Django y formularios protegidos por CSRF. Django valida sesión, rol y propiedad del comercio antes de modificar el catálogo. El ORM persiste los datos en SQLite local o PostgreSQL en contenedor. El recomendador de contenido corre dentro de Django. Para el asistente generativo, Django construye un contexto limitado a productos disponibles y llama a Node por la red del contenedor con un token interno. Node valida la solicitud y consulta OpenAI Responses API usando una clave protegida por entorno. La respuesta vuelve a Django para mostrarse al cliente. Node publica el contrato OpenAPI 3.1 y Swagger UI. Si falta la clave del proveedor, el catálogo y el recomendador local siguen disponibles, pero el asistente generativo no puede producir respuestas.
+La interfaz usa plantillas de Django y formularios protegidos por CSRF. Django valida sesión, rol y propiedad del comercio antes de modificar el catálogo. El ORM persiste los datos en SQLite local o PostgreSQL en contenedor. Por defecto, el asistente local compara texto, categoría, intereses y presupuesto dentro de Django; no transmite preguntas ni necesita saldo. Opcionalmente, con `USE_GENERATIVE_AI=1`, Django construye un contexto limitado a productos disponibles y llama a Node por la red del contenedor con un token interno. Node valida la solicitud y consulta OpenAI Responses API usando una clave protegida por entorno. Si esa consulta falla, Django responde con el recomendador local. Node publica el contrato OpenAPI 3.1 y Swagger UI.
 
 El diagrama de componentes y el de despliegue se encuentran en `diagrams/`. La separación lógica del recomendador permite extraerlo a un servicio independiente en una iteración futura si el volumen lo requiere.
 
@@ -211,7 +212,7 @@ El diagrama de componentes y el de despliegue se encuentran en `diagrams/`. La s
 7. Los servicios se ejecutan en un ambiente reproducible con Docker Compose.
 8. La ruta `GET /health` de Node informa el estado y si la IA está configurada.
 9. `GET /docs` muestra Swagger UI y `GET /openapi.json` entrega el contrato OpenAPI.
-10. Django envía una pregunta y el catálogo disponible al endpoint protegido de Node, y Node solicita una respuesta generativa al proveedor configurado.
+10. Django analiza la pregunta con el recomendador local por defecto. En modo opcional, envía hasta 40 productos al endpoint protegido de Node para una respuesta generativa.
 
 ## 17. Trazabilidad de entregables
 
@@ -257,8 +258,9 @@ El diagrama de componentes y el de despliegue se encuentran en `diagrams/`. La s
 |---|---|---|
 | Microservicio Node.js | HTTP nativo de Node, health check, control de token, límites de solicitud y endpoint de asistente | Implementado |
 | Swagger y OpenAPI | Swagger UI en `/docs`; contrato generado en `/openapi.json` | Implementado; público al desplegar Node como servicio web |
-| Integración Django → Node | La página del asistente envía la pregunta y productos disponibles a Node con token interno | Implementado |
-| IA generativa | Node consulta OpenAI Responses API; la clave se configura solo en Node | Código implementado; operación real requiere una clave válida |
+| Asistente local | Coincidencia de términos con nombre, categoría, descripción, preferencias y presupuesto | Implementado; funciona sin saldo de API |
+| Integración Django → Node | La página puede enviar pregunta y catálogo a Node con token interno cuando se habilita `USE_GENERATIVE_AI=1` | Implementado como modo opcional |
+| IA generativa | Node consulta OpenAI Responses API; la clave se configura solo en Node | Opcional; requiere clave activa y saldo o créditos de API |
 | Docker Compose | Django, Node y PostgreSQL con comprobación de salud y dependencias | Configurado |
 | Despliegue | Blueprint con dos servicios web y PostgreSQL | Preparado; aún requiere completar cuenta y despliegue en Render |
 | Pedidos y pagos | No implementados | Pendiente |

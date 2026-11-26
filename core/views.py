@@ -4,8 +4,10 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.conf import settings
 from .ai_client import AIServiceError, generate_assistant_answer
 from .forms import ProductForm, RegistrationForm
+from .local_assistant import recommend_locally
 from .models import Product, Store, User
 from .recommendations import recommend_for
 
@@ -23,6 +25,7 @@ def home(request):
 def assistant(request):
     question = ""
     answer = None
+    assistant_mode = "generative" if settings.USE_GENERATIVE_AI else "local"
     product_count = Product.objects.filter(available=True, store__active=True).count()
     if request.method == "POST":
         question = request.POST.get("question", "").strip()[:500]
@@ -34,11 +37,21 @@ def assistant(request):
                 .select_related("store")
                 .order_by("category", "name")[:40]
             )
-            try:
-                answer = generate_assistant_answer(question, request.user, products)
-            except AIServiceError as error:
-                messages.error(request, str(error))
-    return render(request, "mercado_local/assistant.html", {"question": question, "answer": answer, "product_count": product_count})
+            if settings.USE_GENERATIVE_AI:
+                try:
+                    answer = generate_assistant_answer(question, request.user, products)
+                except AIServiceError:
+                    answer = recommend_locally(question, request.user, products)
+                    assistant_mode = "local"
+                    messages.info(request, "La IA externa no está disponible; te mostramos recomendaciones locales sin costo.")
+            else:
+                answer = recommend_locally(question, request.user, products)
+    return render(request, "mercado_local/assistant.html", {
+        "question": question,
+        "answer": answer,
+        "product_count": product_count,
+        "assistant_mode": assistant_mode,
+    })
 
 
 def register(request):

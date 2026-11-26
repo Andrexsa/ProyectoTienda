@@ -38,6 +38,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 NODE_SERVICE_URL = os.getenv("NODE_SERVICE_URL", "http://127.0.0.1:3000")
 NODE_INTERNAL_TOKEN = os.getenv("NODE_INTERNAL_TOKEN", "")
+USE_GENERATIVE_AI = os.getenv("USE_GENERATIVE_AI", "0").lower() in {"1", "true", "yes"}
 CSRF_TRUSTED_ORIGINS = [o for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
     CSRF_TRUSTED_ORIGINS.append(f"https://{os.environ['RENDER_EXTERNAL_HOSTNAME']}")

@@ -1,11 +1,11 @@
 # Guía de presentación de MercadoLocal
 
-Esta guía ayuda a preparar la demo del núcleo Django y de la integración añadida en Entrega 3. Para el video específico de Node, Swagger e IA generativa, sigue también `video/GUION_VIDEO_3.md`. Distingue las funciones ya configuradas de las que todavía dependen de credenciales o despliegue.
+Esta guía ayuda a preparar la demo del núcleo Django y de la integración añadida en Entrega 3. Para Node, Swagger y el asistente local, sigue también `video/GUION_VIDEO_3.md`. La recomendación del asistente funciona sin credenciales; la generación externa queda como modo opcional.
 
 ## Antes de grabar
 
 1. Inicia Docker Desktop y espera a que el motor aparezca como activo.
-2. Comprueba que `.env` exista. Si vas a demostrar IA generativa en vivo, agrega una clave válida a `OPENAI_API_KEY` dentro de ese archivo. No pegues ni muestres la clave.
+2. Comprueba que `.env` exista. El asistente local es el modo por defecto y no necesita una clave API. No muestres el contenido de `.env`.
 3. Abre PowerShell en la carpeta del proyecto y ejecuta `docker compose up --build`.
 4. Espera a que Django, Node y PostgreSQL queden activos.
 5. Abre <http://localhost:8000>, Swagger en <http://localhost:3000/docs> y <http://localhost:3000/health>.
@@ -43,15 +43,15 @@ Abre `core/models.py` y explica:
 - `Store` representa un comercio y pertenece a su usuario propietario.
 - `Product` guarda el catálogo y pertenece a un comercio.
 
-Abre `core/recommendations.py` y explica que el recomendador por contenido calcula coincidencias entre intereses y productos, excluye productos no disponibles y recurre a los más recientes si no encuentra una coincidencia. Es una función aparte del asistente generativo.
+Abre `core/recommendations.py` para mostrar el orden de sugerencias de la portada. Después abre `core/local_assistant.py`: el asistente normaliza la pregunta, compara términos con el catálogo y aplica intereses y presupuesto. Si no hay coincidencia, ofrece otras opciones disponibles.
 
-Abre `core/ai_client.py`: Django envía la pregunta y los productos disponibles al microservicio Node por HTTP con un token interno. Node guarda la clave del proveedor y la usa para pedir una respuesta generativa. Swagger UI documenta públicamente el contrato, mientras el endpoint de generación exige el token.
+Abre `core/local_assistant.py`: Django compara la pregunta con productos, intereses y presupuesto localmente. La consulta no sale a un proveedor externo ni consume saldo. `core/ai_client.py` conserva la llamada servidor a servidor opcional; con `USE_GENERATIVE_AI=1`, Node usa la clave del proveedor, que nunca llega al navegador. Swagger UI documenta el contrato y el endpoint exige el token interno.
 
 Abre `docker-compose.yml` y ambos Dockerfiles: Compose ejecuta Django, Node y PostgreSQL. Django Admin viene integrado con Django. La aplicación usa SQLite si se inicia Django directamente con Python y PostgreSQL en Compose.
 
 ### 5:30–6:00 · Estado y cierre
 
-“La versión actual implementa registro, inicio de sesión, roles, catálogo, CRUD, recomendaciones por contenido e integración del asistente generativo por Node. Swagger está en `/docs`. Pedidos, pagos y domicilios siguen pendientes. El Blueprint de Render prepara el despliegue, que debe confirmarse en la cuenta antes de decir que está publicado.”
+“La versión actual implementa registro, inicio de sesión, roles, catálogo, CRUD, recomendaciones locales e integración generativa opcional por Node. Swagger está en `/docs`. Pedidos, pagos y domicilios siguen pendientes. El Blueprint de Render prepara el despliegue, que debe confirmarse en la cuenta antes de decir que está publicado.”
 
 Muestra el repositorio: <https://github.com/Andrexsa/ProyectoTienda>.
 
@@ -59,7 +59,7 @@ Muestra el repositorio: <https://github.com/Andrexsa/ProyectoTienda>.
 
 **¿Qué IA implementa el proyecto?**
 
-Hay dos funciones: un recomendador local de contenido que ordena por coincidencia de intereses, y un asistente generativo conectado por Node que responde preguntas con datos del catálogo. La respuesta generativa requiere una clave API configurada.
+El asistente por defecto usa recomendación local: compara palabras, categorías, intereses y presupuesto con el catálogo, sin API ni saldo. El modo generativo conectado por Node es opcional y requiere una clave activa y saldo disponible.
 
 **¿Para qué sirve Node.js?**
 
@@ -67,11 +67,11 @@ Es un servicio HTTP que expone el contrato OpenAPI, la página Swagger y el endp
 
 **¿Qué funciones se pueden usar hoy?**
 
-Registro, login, roles, catálogo público, búsqueda, administración de productos por comerciantes, recomendaciones, el asistente generativo si su clave está configurada y Django Admin.
+Registro, login, roles, catálogo público, búsqueda, administración de productos por comerciantes, recomendaciones locales, asistente local y Django Admin. La respuesta generativa está disponible como opción con clave y saldo.
 
 **¿Qué queda pendiente?**
 
-Pedidos, pagos y domicilios. También falta completar Render, configurar `OPENAI_API_KEY` como secreto del servicio Node y confirmar los enlaces públicos.
+Pedidos, pagos y domicilios. También falta completar Render y confirmar los enlaces públicos. La respuesta generativa es una opción y requiere una clave activa y saldo; la demo local ya funciona sin ellos.
 
 ## Archivos que conviene mostrar
 
@@ -80,7 +80,7 @@ Pedidos, pagos y domicilios. También falta completar Render, configurar `OPENAI
 | Entidades y relaciones de datos | `core/models.py` |
 | Lógica de recomendaciones | `core/recommendations.py` |
 | Llamada de Django a Node | `core/ai_client.py` |
-| Endpoint, IA generativa y OpenAPI | `services/recommender-node/server.js` |
+| Endpoint generativo opcional y OpenAPI | `services/recommender-node/server.js` |
 | Rutas y operaciones de la web | `core/views.py`, `core/urls.py` |
 | Administración | `core/admin.py` |
 | Imagen y servicio Django | `Dockerfile` |

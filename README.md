@@ -1,6 +1,6 @@
 # MercadoLocal
 
-MercadoLocal conecta a clientes con productos de comercios de barrio. La aplicación implementa cuentas con roles, catálogo y CRUD de productos, recomendaciones por contenido y un asistente generativo que consulta el catálogo mediante un microservicio Node.js.
+MercadoLocal conecta a clientes con productos de comercios de barrio. La aplicación implementa cuentas con roles, catálogo y CRUD de productos, recomendaciones locales por contenido y un asistente que funciona sin saldo de API. La conexión generativa OpenAI mediante Node.js queda como modo opcional.
 
 ## Iniciar el proyecto
 
@@ -10,7 +10,7 @@ Requisitos: Docker Desktop instalado y activo. En PowerShell, desde esta carpeta
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Para habilitar respuestas generativas, agrega tu propia clave de OpenAI a `OPENAI_API_KEY` dentro de `.env`. No subas ese archivo a GitHub ni compartas la clave en mensajes. Sin clave, el resto del sistema funciona y el asistente informa que no está configurado.
+El asistente funciona por defecto en **modo local**, sin clave, saldo ni conexión a OpenAI. Analiza el texto de búsqueda, los intereses del cliente, los productos disponibles y un presupuesto indicado. Para activar de forma opcional la respuesta generativa, agrega una clave válida a `OPENAI_API_KEY` y cambia `USE_GENERATIVE_AI=0` por `USE_GENERATIVE_AI=1` en `.env`. La API puede generar cargos. No subas `.env` a GitHub ni compartas la clave.
 
 Inicia los servicios:
 
@@ -40,7 +40,7 @@ El comando es idempotente: puedes repetirlo y actualizará los productos de demo
 
 1. Registra un comerciante y publica un producto desde “Mi comercio”.
 2. Crea o usa una cuenta de cliente con intereses y visita el catálogo.
-3. Abre “Asistente IA”, pregunta por un producto disponible y muestra la respuesta generada a partir de ese catálogo.
+3. Abre “Asistente IA”, pregunta por un producto disponible o un presupuesto y muestra la recomendación local a partir del catálogo. No requiere saldo de API.
 4. Muestra Swagger en `/docs`, el endpoint `/api/v1/assistant/recommendations` y la respuesta de `/health`.
 5. Muestra `docker-compose.yml` para explicar Django, Node y PostgreSQL.
 
@@ -49,17 +49,17 @@ Usa cuentas y productos de demostración; no muestres claves, contraseñas ni da
 ## Arquitectura
 
 - **Django:** registro, login, roles, catálogo, búsqueda, CRUD, Django Admin e interfaz del asistente.
-- **Node.js:** microservicio HTTP que recibe la solicitud de IA de Django, valida un token interno y llama al proveedor generativo usando `OPENAI_API_KEY`.
-- **IA generativa:** OpenAI Responses API recibe la pregunta, los intereses y hasta 40 productos disponibles. El modelo debe responder en español basándose solo en esos datos.
+- **Recomendación local:** Django busca coincidencias por nombre, categoría, descripción, intereses del cliente y presupuesto; no usa proveedor externo ni consume saldo.
+- **Node.js (opcional):** microservicio HTTP con token interno que llama a OpenAI Responses API cuando `USE_GENERATIVE_AI=1` y se configura `OPENAI_API_KEY`.
 - **Swagger/OpenAPI:** `/docs` publica Swagger UI y `/openapi.json` sirve el contrato OpenAPI. La documentación es pública; la operación de IA requiere token interno.
 - **Base de datos:** PostgreSQL en Docker Compose/Render; SQLite si se inicia Django directamente con Python.
 - **Docker Compose:** levanta Django, Node y PostgreSQL.
 
-El recomendador por contenido de `core/recommendations.py` sigue funcionando para ordenar productos en la portada. El asistente generativo es una función separada; requiere una clave API válida y puede generar costos según el proveedor y el uso.
+El recomendador de portada está en `core/recommendations.py`; el asistente local explicable, en `core/local_assistant.py`. Si se activa el modo generativo y el proveedor no responde, el asistente vuelve a recomendaciones locales.
 
 ## Despliegue
 
-`render.yaml` define Django, el microservicio Node y PostgreSQL. Para que la IA genere respuestas en Render, configura `OPENAI_API_KEY` como secreto en el servicio `mercadolocal-ai-node`. El repositorio tiene que estar conectado a Render y cada servicio debe completar su primer despliegue. Hasta confirmar sus URLs y health checks, no se debe presentar el servicio como publicado.
+`render.yaml` define Django, el microservicio Node y PostgreSQL. En Render el asistente local se usa por defecto. Para respuestas generativas, configura `USE_GENERATIVE_AI=true` en Django y `OPENAI_API_KEY` como secreto en el servicio `mercadolocal-ai-node`; la API puede generar cargos. El repositorio debe estar conectado y cada servicio debe completar su primer despliegue antes de compartir URLs públicas.
 
 ## Estructura
 

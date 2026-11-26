@@ -4,7 +4,11 @@
 <section class="assistant-wrap">
   <p class="eyebrow">ASISTENTE DE COMPRA</p>
   <h1>¿Qué te gustaría encontrar?</h1>
-  <p class="muted">La IA generativa consulta productos disponibles y responde con datos del catálogo local.</p>
+  {% if assistant_mode == 'local' %}
+    <p class="muted">El recomendador local analiza tu búsqueda, tus intereses y el catálogo. Funciona sin saldo ni conexión a una IA externa.</p>
+  {% else %}
+    <p class="muted">La IA generativa consulta productos disponibles y responde con datos del catálogo local.</p>
+  {% endif %}
   <form class="assistant-form" method="post">
     {% csrf_token %}
     <label for="question">Cuéntanos qué buscas</label>
@@ -16,9 +20,17 @@
     <article class="assistant-answer">
       <h2>Respuesta</h2>
       <p>{{ answer.answer|linebreaksbr }}</p>
+    {% if assistant_mode == 'local' %}
+      <small>Recomendación local por coincidencia de productos, intereses y presupuesto. No se envió la consulta a un proveedor externo.</small>
+    {% else %}
       <small>Generado con {{ answer.provider }} · {{ answer.model }}. Confirma la disponibilidad con el comercio.</small>
+    {% endif %}
     </article>
   {% endif %}
-  <p class="muted assistant-note">La pregunta, tus intereses guardados y datos básicos de productos disponibles se envían desde Django al servicio Node y al proveedor de IA generativa para responder. No escribas datos personales ni información de pago.</p>
+  {% if assistant_mode == 'local' %}
+    <p class="muted assistant-note">Modo local: la búsqueda se procesa dentro de MercadoLocal con el catálogo disponible y tus intereses. No se envía información a OpenAI ni se consume saldo externo.</p>
+  {% else %}
+    <p class="muted assistant-note">La pregunta, tus intereses guardados y datos básicos de productos disponibles se envían desde Django al servicio Node y al proveedor de IA generativa para responder. No escribas datos personales ni información de pago.</p>
+  {% endif %}
 </section>
 {% endblock %}
