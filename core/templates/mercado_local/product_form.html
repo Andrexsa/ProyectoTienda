@@ -1,1 +1,7 @@
-{% extends 'mercado_local/base.html' %}{% block title %}{{ title }} | MercadoLocal{% endblock %}{% block content %}<section class="form-wrap"><p class="eyebrow">CATÁLOGO DEL COMERCIO</p><h1>{{ title }}</h1><form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="button">Guardar producto</button> <a href="{% url 'dashboard' %}">Cancelar</a></form></section>{% endblock %}
+{% extends 'mercado_local/base.html' %}
+{% block title %}{{ title }} | MercadoLocal{% endblock %}
+{% block content %}
+<section class="form-wrap product-edit-wrap"><p class="eyebrow">TU VITRINA LOCAL</p><h1>{{ title }}</h1><p>Cuéntales a tus vecinos qué hace especial este producto.</p>
+  <form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Guardar producto <span aria-hidden="true">→</span></button> <a class="cancel-link" href="{% url 'dashboard' %}">Cancelar</a></form>
+</section>
+{% endblock %}

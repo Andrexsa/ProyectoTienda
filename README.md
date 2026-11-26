@@ -28,6 +28,14 @@ docker compose exec web python manage.py createsuperuser
 
 La cuenta creada desde la tienda es una cuenta normal. Admin requiere el superusuario.
 
+Para llenar el catálogo con un comercio y doce productos de ejemplo, ejecuta en esa segunda ventana:
+
+```powershell
+docker compose exec web python manage.py cargar_datos_demo
+```
+
+El comando es idempotente: puedes repetirlo y actualizará los productos de demostración sin duplicarlos. El comercio de ejemplo no tiene contraseña de acceso; administra sus productos desde Django Admin o crea tu propio comerciante desde el registro.
+
 ## Demo rápida
 
 1. Registra un comerciante y publica un producto desde “Mi comercio”.

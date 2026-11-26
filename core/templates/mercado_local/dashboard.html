@@ -1,1 +1,17 @@
-{% extends 'mercado_local/base.html' %}{% block title %}Mi comercio | MercadoLocal{% endblock %}{% block content %}<section class="dash-head"><div><p class="eyebrow">PANEL DEL COMERCIO</p><h1>{{ store.name }}</h1><p>{{ store.neighborhood }} · Administra tu catálogo</p></div><a class="button" href="{% url 'product_create' %}">+ Agregar producto</a></section><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Disponibilidad</th><th></th></tr></thead><tbody>{% for product in products %}<tr><td><strong>{{ product.name }}</strong><br><small>{{ product.description|truncatechars:70 }}</small></td><td>{{ product.category }}</td><td>${{ product.price }}</td><td>{% if product.available %}<span class="status">Disponible</span>{% else %}<span class="muted">Pausado</span>{% endif %}</td><td class="actions"><a href="{% url 'product_edit' product.pk %}">Editar</a><a class="danger" href="{% url 'product_delete' product.pk %}">Eliminar</a></td></tr>{% empty %}<tr><td colspan="5">Aún no tienes productos. Agrega el primero.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends 'mercado_local/base.html' %}
+{% block title %}Mi comercio | MercadoLocal{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div><p class="eyebrow">PANEL DEL COMERCIO</p><h1>{{ store.name }}</h1><p>⌖ {{ store.neighborhood|default:'Tu barrio' }} · Administra tu catálogo local</p></div>
+  <a class="button" href="{% url 'product_create' %}"><span aria-hidden="true">＋</span> Agregar producto</a>
+</section>
+<section class="merchant-summary">
+  <div class="summary-copy"><span class="summary-icon">✿</span><div><strong>Tu vitrina local</strong><p>Un catálogo claro ayuda a que más vecinos descubran lo que ofreces.</p></div></div>
+  <div class="summary-count"><strong>{{ products|length }}</strong><span>producto{{ products|length|pluralize }} en tu catálogo</span></div>
+</section>
+<section class="merchant-products"><div class="section-head"><div><p class="eyebrow">TU INVENTARIO</p><h2>Productos publicados</h2></div></div>
+<div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Disponibilidad</th><th>Acciones</th></tr></thead><tbody>
+{% for product in products %}<tr><td><strong>{{ product.name }}</strong><br><small>{{ product.description|truncatechars:70 }}</small></td><td>{{ product.category }}</td><td><strong class="price">${{ product.price }}</strong></td><td>{% if product.available %}<span class="status">● Disponible</span>{% else %}<span class="muted">Pausado</span>{% endif %}</td><td class="actions"><a href="{% url 'product_edit' product.pk %}">Editar</a><a class="danger" href="{% url 'product_delete' product.pk %}">Eliminar</a></td></tr>
+{% empty %}<tr><td colspan="5"><div class="table-empty"><span>🧺</span><strong>Tu vitrina está esperando</strong><small>Agrega tu primer producto para que aparezca en el catálogo.</small><a class="button small" href="{% url 'product_create' %}">Publicar producto</a></div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

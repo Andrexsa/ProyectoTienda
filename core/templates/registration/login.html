@@ -1,1 +1,11 @@
-{% extends 'mercado_local/base.html' %}{% block title %}Ingresar | MercadoLocal{% endblock %}{% block content %}<section class="form-wrap"><p class="eyebrow">QUÉ BUENO VERTE</p><h1>Inicia sesión</h1><form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="button">Ingresar</button></form><p>¿Primera vez? <a href="{% url 'register' %}">Crea tu cuenta</a>.</p></section>{% endblock %}
+{% extends 'mercado_local/base.html' %}
+{% block title %}Ingresar | MercadoLocal{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-photo"><div><span class="auth-spark">✿</span><p>Lo local sabe<br><em>a hogar.</em></p><small>Vuelve a descubrir los sabores de tu comunidad.</small></div></div>
+  <div class="auth-content"><p class="eyebrow">QUÉ BUENO VERTE</p><h1>Hola de nuevo</h1><p class="auth-intro">Ingresa para explorar los productos de tu barrio.</p>
+    <form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Iniciar sesión <span aria-hidden="true">→</span></button></form>
+    <p class="auth-switch">¿Primera vez por aquí? <a href="{% url 'register' %}">Crea tu cuenta</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -8,8 +8,9 @@
   <link rel="stylesheet" href="{% static 'mercado_local/site.css' %}">
 </head>
 <body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="top">
-    <a class="brand" href="{% url 'home' %}">MercadoLocal</a>
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">✿</span>MercadoLocal</a>
     <nav>
       <a href="{% url 'home' %}">Explorar</a>
       {% if user.is_authenticated %}
@@ -18,7 +19,7 @@
         {% else %}
           <a href="{% url 'assistant' %}">Asistente IA</a>
         {% endif %}
-        <span>Hola, {{ user.first_name|default:user.username }}</span>
+        <span class="user-greeting">Hola, {{ user.first_name|default:user.username }}</span>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Salir</button></form>
       {% else %}
         <a href="{% url 'login' %}">Ingresar</a>
@@ -26,10 +27,10 @@
       {% endif %}
     </nav>
   </header>
-  <main>
+  <main id="contenido">
     {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
-  <footer>Comercios de tu barrio, más cerca.</footer>
+  <footer>Hecho con <span aria-label="cariño">♥</span> para conectar con lo local · MercadoLocal</footer>
 </body>
 </html>
