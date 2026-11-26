@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: mercadolocal
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mercadolocal-db
+          property: connectionString
+databases:
+  - name: mercadolocal-db
+    plan: free
+    databaseName: mercadolocal
+    user: mercadolocal

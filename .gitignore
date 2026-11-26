@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+node_modules/
+staticfiles/
+media/
+*.sqlite3
+~$*.docx
+~WRL*.tmp
+.docx_qa/
+.build_*.py
+.fix_builder*.py
+.make_diagrams.py
+.DS_Store

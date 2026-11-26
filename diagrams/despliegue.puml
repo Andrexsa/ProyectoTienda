@@ -1,0 +1,22 @@
+@startuml
+node "Equipo del usuario" {
+  artifact "Navegador web" as Browser
+}
+node "Host de despliegue" {
+  node "Docker Compose" {
+    node "Contenedor Web" {
+      artifact "Django + DRF\nInterfaz web + IA" as App
+    }
+    node "Contenedor tiempo real" {
+      artifact "Node.js + Socket.IO" as Realtime
+    }
+    database "Contenedor PostgreSQL" as DB
+  }
+}
+cloud "Internet / HTTPS" as Net
+Browser -- Net
+Net -- App : HTTPS / REST
+Net -- Realtime : WSS
+App --> DB : SQL
+App --> Realtime : evento interno autenticado
+@enduml

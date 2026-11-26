@@ -1,0 +1,36 @@
+@startuml
+actor Cliente
+actor Comerciante
+participant Navegador
+participant "Vistas Django" as V
+participant "Autenticación y roles" as A
+participant Formularios as F
+participant ORM
+database "SQLite o PostgreSQL" as DB
+
+Cliente -> Navegador: Completa registro
+Navegador -> V: POST /registro
+V -> F: Validar campos y contraseñas
+F --> V: Formulario válido
+V -> A: Crear usuario y hash seguro
+A -> ORM: Guardar usuario y rol
+alt Registro de comerciante
+  V -> ORM: Crear comercio asociado
+end
+ORM -> DB: INSERT usuario/comercio
+DB --> ORM: Confirmación
+V --> Navegador: Abrir sesión y mostrar catálogo/panel
+
+Comerciante -> Navegador: Crear, editar o eliminar producto
+Navegador -> V: POST /productos/...
+V -> A: Comprobar sesión y rol comerciante
+A --> V: Rol autorizado
+V -> ORM: Buscar producto del comercio autenticado
+ORM -> DB: SELECT por propietario
+DB --> ORM: Producto o no encontrado
+V -> F: Validar atributos del producto
+F --> V: Datos válidos
+V -> ORM: Guardar o eliminar
+ORM -> DB: INSERT, UPDATE o DELETE
+V --> Navegador: Confirmación y panel actualizado
+@enduml

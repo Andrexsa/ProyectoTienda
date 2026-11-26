@@ -1,0 +1,21 @@
+@startuml
+skinparam componentStyle rectangle
+actor "Cliente / Comerciante" as Usuario
+component "Interfaz web\nHTML/CSS/JS" as Web
+component "API y aplicación\nDjango + DRF" as Django
+component "Autenticación y\nreglas de negocio" as Core
+component "Catálogo y\npedidos" as Catalogo
+component "Recomendador IA\nPython" as IA
+component "Gateway de eventos\nNode.js + Socket.IO" as Node
+ database "PostgreSQL" as DB
+Usuario --> Web
+Web --> Django : HTTPS / REST
+Django --> Core
+Django --> Catalogo
+Django --> IA : preferencias + productos elegibles
+IA --> Django : ranking + motivos
+Core --> DB : ORM
+Catalogo --> DB : ORM / transacciones
+Django --> Node : evento autenticado
+Node --> Web : WebSocket
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+actor Cliente
+actor Comerciante
+actor Administrador
+rectangle "MercadoLocal" {
+  usecase "Registrarse / iniciar sesión" as UC1
+  usecase "Explorar y buscar productos" as UC2
+  usecase "Consultar recomendaciones IA" as UC3
+  usecase "Crear pedido para recogida" as UC4
+  usecase "Consultar estado del pedido" as UC5
+  usecase "Administrar perfil del negocio" as UC6
+  usecase "Gestionar catálogo y disponibilidad" as UC7
+  usecase "Actualizar estado del pedido" as UC8
+  usecase "Administrar cuentas de comercios" as UC9
+}
+Cliente --> UC1
+Cliente --> UC2
+Cliente --> UC3
+Cliente --> UC4
+Cliente --> UC5
+Comerciante --> UC1
+Comerciante --> UC6
+Comerciante --> UC7
+Comerciante --> UC8
+Administrador --> UC1
+Administrador --> UC9
+UC3 .> UC2 : <<extend>>
+UC4 .> UC2 : <<include>>
+@enduml
