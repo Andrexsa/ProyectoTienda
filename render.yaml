@@ -1,8 +1,15 @@
+envVarGroups:
+  - name: mercadolocal-internal-credentials
+    envVars:
+      - key: NODE_INTERNAL_TOKEN
+        generateValue: true
+
 services:
   - type: web
     name: mercadolocal
     runtime: docker
     plan: free
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /
     envVars:
       - key: DJANGO_DEBUG
@@ -13,6 +20,26 @@ services:
         fromDatabase:
           name: mercadolocal-db
           property: connectionString
+      - key: NODE_SERVICE_URL
+        fromService:
+          name: mercadolocal-ai-node
+          type: web
+          property: hostport
+      - fromGroup: mercadolocal-internal-credentials
+
+  - type: web
+    name: mercadolocal-ai-node
+    runtime: node
+    plan: free
+    rootDir: services/recommender-node
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_MODEL
+        value: gpt-6-luna
+      - fromGroup: mercadolocal-internal-credentials
+
 databases:
   - name: mercadolocal-db
     plan: free

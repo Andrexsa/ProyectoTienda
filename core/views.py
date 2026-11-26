@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from .ai_client import AIServiceError, generate_assistant_answer
 from .forms import ProductForm, RegistrationForm
 from .models import Product, Store, User
 from .recommendations import recommend_for
@@ -16,6 +17,28 @@ def home(request):
         products = products.filter(Q(name__icontains=query) | Q(category__icontains=query) | Q(store__name__icontains=query))
     suggestions = recommend_for(request.user) if request.user.is_authenticated else [(p, "Disponible en un comercio local.") for p in products.order_by("-created_at")[:6]]
     return render(request, "mercado_local/home.html", {"products": products, "suggestions": suggestions, "query": query})
+
+
+@login_required
+def assistant(request):
+    question = ""
+    answer = None
+    product_count = Product.objects.filter(available=True, store__active=True).count()
+    if request.method == "POST":
+        question = request.POST.get("question", "").strip()[:500]
+        if not question:
+            messages.error(request, "Escribe qué estás buscando para consultar al asistente.")
+        else:
+            products = list(
+                Product.objects.filter(available=True, store__active=True)
+                .select_related("store")
+                .order_by("category", "name")[:40]
+            )
+            try:
+                answer = generate_assistant_answer(question, request.user, products)
+            except AIServiceError as error:
+                messages.error(request, str(error))
+    return render(request, "mercado_local/assistant.html", {"question": question, "answer": answer, "product_count": product_count})
 
 
 def register(request):

@@ -2,21 +2,22 @@
 node "Equipo del usuario" {
   artifact "Navegador web" as Browser
 }
-node "Host de despliegue" {
-  node "Docker Compose" {
-    node "Contenedor Web" {
-      artifact "Django + DRF\nInterfaz web + IA" as App
-    }
-    node "Contenedor tiempo real" {
-      artifact "Node.js + Socket.IO" as Realtime
-    }
-    database "Contenedor PostgreSQL" as DB
+node "Docker Compose local o Render" {
+  node "Servicio Web Django" {
+    artifact "Django\ninterfaz, sesión, catálogo\ny cliente del asistente" as App
   }
+  node "Servicio Web Node.js" {
+    artifact "Microservicio HTTP\nOpenAPI + Swagger UI" as Node
+  }
+  database "PostgreSQL" as DB
 }
+cloud "OpenAI Responses API" as AI
 cloud "Internet / HTTPS" as Net
+
 Browser -- Net
-Net -- App : HTTPS / REST
-Net -- Realtime : WSS
-App --> DB : SQL
-App --> Realtime : evento interno autenticado
+Net -- App : HTTPS / HTML
+Net -- Node : público: /docs, /openapi.json, /health
+App --> DB : SQL / ORM
+App --> Node : HTTP privado + token interno
+Node --> AI : HTTPS + OPENAI_API_KEY
 @enduml

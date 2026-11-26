@@ -1,0 +1,12 @@
+{
+  "name": "mercadolocal-ai-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Microservicio Node.js de IA generativa para MercadoLocal",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

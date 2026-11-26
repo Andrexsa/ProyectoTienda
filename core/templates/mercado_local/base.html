@@ -1,1 +1,35 @@
-{% load static %}<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}MercadoLocal{% endblock %}</title><link rel="stylesheet" href="{% static 'mercado_local/site.css' %}"></head><body><header class="top"><a class="brand" href="{% url 'home' %}">MercadoLocal</a><nav><a href="{% url 'home' %}">Explorar</a>{% if user.is_authenticated %}{% if user.role == 'merchant' %}<a href="{% url 'dashboard' %}">Mi comercio</a>{% endif %}<span>Hola, {{ user.first_name|default:user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Salir</button></form>{% else %}<a href="{% url 'login' %}">Ingresar</a><a class="button small" href="{% url 'register' %}">Crear cuenta</a>{% endif %}</nav></header><main>{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main><footer>Comercios de tu barrio, más cerca.</footer></body></html>
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}MercadoLocal{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'mercado_local/site.css' %}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{% url 'home' %}">MercadoLocal</a>
+    <nav>
+      <a href="{% url 'home' %}">Explorar</a>
+      {% if user.is_authenticated %}
+        {% if user.role == 'merchant' %}
+          <a href="{% url 'dashboard' %}">Mi comercio</a>
+        {% else %}
+          <a href="{% url 'assistant' %}">Asistente IA</a>
+        {% endif %}
+        <span>Hola, {{ user.first_name|default:user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Salir</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Ingresar</a>
+        <a class="button small" href="{% url 'register' %}">Crear cuenta</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Comercios de tu barrio, más cerca.</footer>
+</body>
+</html>

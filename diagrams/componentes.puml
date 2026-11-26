@@ -1,21 +1,25 @@
 @startuml
 skinparam componentStyle rectangle
 actor "Cliente / Comerciante" as Usuario
-component "Interfaz web\nHTML/CSS/JS" as Web
-component "API y aplicación\nDjango + DRF" as Django
-component "Autenticación y\nreglas de negocio" as Core
-component "Catálogo y\npedidos" as Catalogo
-component "Recomendador IA\nPython" as IA
-component "Gateway de eventos\nNode.js + Socket.IO" as Node
- database "PostgreSQL" as DB
+component "Interfaz web\nPlantillas Django" as Web
+component "Aplicación y autenticación\nDjango" as Django
+component "Catálogo, roles y permisos" as Core
+component "Recomendador por contenido\nPython" as Ranking
+component "Cliente HTTP\nDjango → Node" as Client
+component "Microservicio HTTP\nNode.js" as Node
+component "Swagger UI\nOpenAPI 3.1" as Docs
+component "Responses API\nIA generativa" as OpenAI
+database "PostgreSQL\nCompose / Render" as DB
+
 Usuario --> Web
-Web --> Django : HTTPS / REST
+Web --> Django : formulario / sesión
 Django --> Core
-Django --> Catalogo
-Django --> IA : preferencias + productos elegibles
-IA --> Django : ranking + motivos
 Core --> DB : ORM
-Catalogo --> DB : ORM / transacciones
-Django --> Node : evento autenticado
-Node --> Web : WebSocket
+Django --> Ranking : intereses + productos
+Ranking --> Web : sugerencias explicables
+Django --> Client : pregunta + catálogo disponible
+Client --> Node : HTTP + token interno
+Node --> Client : respuesta generada
+Node --> OpenAI : HTTPS + clave de entorno
+Node -- Docs : publica /docs y /openapi.json
 @enduml

@@ -1,0 +1,24 @@
+{% extends 'mercado_local/base.html' %}
+{% block title %}Asistente IA | MercadoLocal{% endblock %}
+{% block content %}
+<section class="assistant-wrap">
+  <p class="eyebrow">ASISTENTE DE COMPRA</p>
+  <h1>¿Qué te gustaría encontrar?</h1>
+  <p class="muted">La IA generativa consulta productos disponibles y responde con datos del catálogo local.</p>
+  <form class="assistant-form" method="post">
+    {% csrf_token %}
+    <label for="question">Cuéntanos qué buscas</label>
+    <textarea id="question" name="question" maxlength="500" rows="4" required placeholder="Ejemplo: Busco algo para desayunar por menos de 10000 pesos">{{ question }}</textarea>
+    <small>{{ product_count }} productos disponibles en el catálogo; el servicio usa hasta 40 por consulta.</small>
+    <button class="button" type="submit">Consultar al asistente</button>
+  </form>
+  {% if answer %}
+    <article class="assistant-answer">
+      <h2>Respuesta</h2>
+      <p>{{ answer.answer|linebreaksbr }}</p>
+      <small>Generado con {{ answer.provider }} · {{ answer.model }}. Confirma la disponibilidad con el comercio.</small>
+    </article>
+  {% endif %}
+  <p class="muted assistant-note">La pregunta, tus intereses guardados y datos básicos de productos disponibles se envían desde Django al servicio Node y al proveedor de IA generativa para responder. No escribas datos personales ni información de pago.</p>
+</section>
+{% endblock %}

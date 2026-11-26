@@ -1,0 +1,25 @@
+@startuml
+actor Cliente
+participant Navegador
+participant "Vista Django" as Django
+participant "Servicio HTTP Node.js" as Node
+participant "OpenAI Responses API" as AI
+database "Catálogo PostgreSQL" as DB
+
+Cliente -> Navegador: Pregunta qué producto recomienda
+Navegador -> Django: POST /asistente/ + sesión / CSRF
+Django -> DB: Buscar hasta 40 productos disponibles
+DB --> Django: Datos de catálogo + comercio
+Django -> Node: POST /api/v1/assistant/recommendations
+note right of Django: Pregunta, intereses y catálogo
+Node -> Node: Validar token interno y solicitud
+Node -> AI: HTTPS /v1/responses + clave privada
+AI --> Node: Texto generado
+Node --> Django: answer, provider, model
+Django --> Navegador: Renderizar respuesta
+Navegador --> Cliente: Mostrar respuesta y recordatorio de disponibilidad
+
+== Documentación ==
+Navegador -> Node: GET /docs o /openapi.json
+Node --> Navegador: Swagger UI / contrato OpenAPI
+@enduml
